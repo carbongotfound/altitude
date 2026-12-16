@@ -18,7 +18,7 @@ public enum Paths {
 }
 
 public enum ProviderKind: String, Codable, CaseIterable, Sendable {
-    case openai     // any OpenAI-compatible endpoint: OpenAI, OpenRouter, Groq, Ollama, LM Studio, llama.cpp, MLX, vLLM
+    case openai     // any OpenAI-compatible endpoint: OpenAI, OpenRouter, TrustedRouter, Groq, Ollama, LM Studio, llama.cpp, MLX, vLLM
     case anthropic
     case gemini
     case claudeCode   // the `claude` CLI (Claude Code): uses your Claude login, no API key
@@ -57,6 +57,7 @@ public struct ProviderConfig: Codable, Hashable, Identifiable, Sendable {
         .init(id: "anthropic", name: "Anthropic", kind: .anthropic, baseURL: "https://api.anthropic.com/v1", model: "claude-haiku-5-5", apiKeyEnv: "ANTHROPIC_API_KEY"),
         .init(id: "gemini", name: "Google Gemini", kind: .gemini, baseURL: "https://generativelanguage.googleapis.com/v1beta", model: "gemini-3-flash", apiKeyEnv: "GEMINI_API_KEY"),
         .init(id: "openrouter", name: "OpenRouter", kind: .openai, baseURL: "https://openrouter.ai/api/v1", model: "openrouter/auto", apiKeyEnv: "OPENROUTER_API_KEY"),
+        .init(id: "trustedrouter", name: "TrustedRouter", kind: .openai, baseURL: "https://api.trustedrouter.com/v1", model: "anthropic/claude-haiku-5.5", apiKeyEnv: "TRUSTEDROUTER_API_KEY"),
         .init(id: "groq", name: "Groq", kind: .openai, baseURL: "https://api.groq.com/openai/v1", model: "llama-4-scout", apiKeyEnv: "GROQ_API_KEY"),
     ]
 }

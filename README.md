@@ -19,7 +19,7 @@ above is the first clip at 2× speed.</sub>
 It works with any model:
 - **Your coding-agent subscription:** the Claude Code CLI (the default) or the Codex CLI. No API key needed.
 - **Local:** Ollama, LM Studio, llama.cpp or MLX.
-- **Hosted:** any OpenAI-compatible API, Anthropic, Google Gemini, OpenRouter or Groq.
+- **Hosted:** any OpenAI-compatible API, Anthropic, Google Gemini, OpenRouter, TrustedRouter or Groq.
 
 Speech recognition (Whisper) and the optional spoken replies (Kokoro) run on your Mac.
 
@@ -178,7 +178,14 @@ Settings › Models (**⌘,**, or the gear in the main window):
 | Claude Code CLI (default) | install and sign in: `npm i -g @anthropic-ai/claude-code`, then `claude`. Model: `haiku` (fastest), `sonnet` or `opus` |
 | Codex CLI | `npm i -g @openai/codex`, then `codex login` |
 | Ollama, LM Studio, llama.cpp, MLX | run the server; pick a vision model (e.g. `qwen2.5vl`) |
-| OpenAI-compatible, Anthropic, Gemini, OpenRouter, Groq | paste an API key (stored in the Keychain) |
+| OpenAI-compatible, Anthropic, Gemini, OpenRouter | paste an API key (stored in the Keychain) |
+| TrustedRouter | select **TrustedRouter**, paste your TrustedRouter API key and click **Save key**. The preset starts with `anthropic/claude-haiku-5.5`. |
+| Groq | paste an API key (stored in the Keychain) |
+
+TrustedRouter uses `https://api.trustedrouter.com/v1`. If you launch Altitude with
+`TRUSTEDROUTER_API_KEY` in its environment, Altitude uses it when no TrustedRouter key is saved in
+the Keychain. When selected, TrustedRouter receives planner prompts. It also receives screenshots when
+**Send screenshots (vision model)** is enabled.
 
 The CLI providers run with all of the CLI's own tools, MCP servers and settings turned off: Altitude only uses them
 as a model, and the CLI never touches your files. Altitude keeps one `claude` process warm in the background (for

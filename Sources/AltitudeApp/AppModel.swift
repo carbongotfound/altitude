@@ -35,7 +35,7 @@ final class AppModel: ObservableObject {
     let speaker = Speaker()
     private(set) var agent: Agent!
     private var listener: Listener?
-    private var whisper: Whisper?
+    private var whisper: (any VoiceTranscriber)?
     private var unloadVoice: DispatchWorkItem?
     private var unloadTTS: DispatchWorkItem?
     private var replyHide: DispatchWorkItem?
@@ -54,7 +54,7 @@ final class AppModel: ObservableObject {
     func applySettings() {
         speaker.voice = settings.ttsVoice; speaker.speed = settings.ttsSpeed; speaker.enabled = settings.speakReplies
         // A different speech model was picked (or finished downloading): load it next time, or now if listening.
-        if whisperID != nil, whisperID != WhisperModel.resolve(settings.sttModel).id {
+        if GigaAM.directory == nil, whisperID != nil, whisperID != WhisperModel.resolve(settings.sttModel).id {
             let listening = voiceMode
             listener?.stop(); listener = nil; whisper = nil; whisperID = nil
             if listening { startListening() }
@@ -188,17 +188,24 @@ final class AppModel: ObservableObject {
                 self.log("voice: permission \(ok)")
                 guard ok || recording != nil else { self.show(reply: "Microphone access is off. Turn it on in System Settings > Privacy & Security > Microphone."); return }
                 do {
-                    let use = WhisperModel.resolve(self.settings.sttModel)
-                    let wanted = WhisperModel.all.first { $0.id == self.settings.sttModel } ?? WhisperModel.recommended()
-                    if !wanted.installed && self.downloads[wanted.id] == nil {
-                        // Better model for this Mac not here yet: fetch it in the background and listen with what's on disk.
-                        self.show(reply: "Getting the \(wanted.name) speech model (\(wanted.megabytes) MB). Using \(use.name) until it's ready.")
-                        self.download(wanted)
-                    }
-                    if self.whisper == nil {
-                        self.whisper = try Whisper(model: Whisper.modelURL(use.id))
-                        self.whisperID = use.id
-                        self.log("voice: speech model loaded from \(Whisper.modelURL(use.id).path)")
+                    if let directory = GigaAM.directory {
+                        if self.whisper == nil {
+                            self.whisper = try GigaAM(directory: directory)
+                            self.log("voice: GigaAM v4 loaded")
+                        }
+                    } else {
+                        let use = WhisperModel.resolve(self.settings.sttModel)
+                        let wanted = WhisperModel.all.first { $0.id == self.settings.sttModel } ?? WhisperModel.recommended()
+                        if !wanted.installed && self.downloads[wanted.id] == nil {
+                            // Better model for this Mac not here yet: fetch it in the background and listen with what's on disk.
+                            self.show(reply: "Getting the \(wanted.name) speech model (\(wanted.megabytes) MB). Using \(use.name) until it's ready.")
+                            self.download(wanted)
+                        }
+                        if self.whisper == nil {
+                            self.whisper = try Whisper(model: Whisper.modelURL(use.id))
+                            self.whisperID = use.id
+                            self.log("voice: speech model loaded from \(Whisper.modelURL(use.id).path)")
+                        }
                     }
                     let l = self.listener ?? Listener(whisper: self.whisper!)
                     l.onText = { t in Task { @MainActor in self.hear(t, final: true); self.send(t) } }

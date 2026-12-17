@@ -216,3 +216,17 @@ Sources/AltitudeApp    SwiftUI/AppKit app: home window, overlay, annotations, se
 Sources/altitude-tests assert-based tests (and `bench`)
 docs/research.md       research and feature checklist      docs/REPORT.md  status and benchmarks
 ```
+
+### Optional Russian and English speech recognition
+
+With the sherpa-onnx runtime installed by the bootstrap script, extract the
+[GigaAM v4 transducer](https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-transducer-punct-giga-am-v4-ru-en-2026-11-28.tar.bz2)
+and set `ALTITUDE_GIGAAM_DIR` to the extracted folder in the app process environment
+(for example in the Xcode run scheme). Restart and start listening. The listener
+decodes drafts and the complete utterance separately on CPU. Only the final
+transcript goes to the existing agent. Planner settings still apply.
+Unset the variable and restart to resume Whisper.
+
+To check the integration on macOS, try an invalid directory first and confirm a
+missing-file error. Then dictate one phrase in each language, check the draft
+and final text, stop listening for two minutes and verify the next recording reloads.

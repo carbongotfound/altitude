@@ -167,7 +167,7 @@ public final class Listener: @unchecked Sendable {
     public static let maxTurn = 16000 * 90   // samples: a safety cap, far past any spoken instruction
 
     private let engine = AVAudioEngine()
-    private let whisper: Whisper
+    private let whisper: any VoiceTranscriber
     private let queue = DispatchQueue(label: "altitude.stt")
     private let partialQueue = DispatchQueue(label: "altitude.stt.partial", qos: .userInitiated)
     private var partialBusy = false
@@ -195,7 +195,7 @@ public final class Listener: @unchecked Sendable {
         return trailing.contains(last)
     }
 
-    public init(whisper: Whisper) { self.whisper = whisper }
+    public init(whisper: any VoiceTranscriber) { self.whisper = whisper }
 
     public static func requestPermission(_ done: @escaping @Sendable (Bool) -> Void) {
         AVCaptureDevice.requestAccess(for: .audio, completionHandler: done)
@@ -241,7 +241,7 @@ public final class Listener: @unchecked Sendable {
         reset()
         onSpeaking?(false)
         guard audio.count > 16000 * 3 / 10 else { return }
-        let text = whisper.transcribe(audio)
+        let text = whisper.transcribe(audio, draft: false)
         if !text.isEmpty { onText?(text) }
     }
 
